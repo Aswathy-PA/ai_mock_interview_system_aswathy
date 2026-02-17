@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Question Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #ffffff;
+            min-height: 100vh;
+            color: #1a202c;
+            overflow-x: hidden;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 50%, #ff99ac 100%);
+            color: white;
+            padding: 60px 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .app-logo {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header-text h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-text p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 80px;
+            background: #fafafa;
+        }
+
+        .content-grid {
+            display: block;
+            max-width: 800px;
+            margin: 0 auto 60px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            font-size: 15px;
+            color: #718096;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .required-indicator {
+            color: #e53e3e;
+        }
+
+        .form-input {
+            padding: 16px 18px;
+            font-size: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+            color: #1a202c;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff9a8b;
+            box-shadow: 0 0 0 3px rgba(255, 154, 139, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #a0aec0;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: #ff9a8b;
+            background: #fff5f5;
+        }
+
+        .file-upload-area.has-file {
+            border-color: #ff9a8b;
+            background: #ffe8e8;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .file-text {
+            font-size: 15px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .file-subtext {
+            font-size: 13px;
+            color: #a0aec0;
+            margin-top: 8px;
+        }
+
+        .level-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .level-card {
+            padding: 24px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .level-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-card.active {
+            border-color: #ff9a8b;
+            background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 100%);
+            color: white;
+            box-shadow: 0 12px 28px rgba(255, 154, 139, 0.3);
+        }
+
+        .level-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .level-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .level-info {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .info-section {
+            display: none;
+        }
+
+        .info-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 20px;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .info-icon {
+            font-size: 28px;
+            min-width: 40px;
+        }
+
+        .info-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .info-content p {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            padding: 18px 40px;
+            font-size: 17px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 100%);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 154, 139, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message-banner {
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 32px;
+            display: none;
+            font-weight: 500;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .message-banner.active {
+            display: flex;
+        }
+
+        .error-message {
+            background: #fff5f5;
+            color: #c53030;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .success-message {
+            background: #f0fff4;
+            color: #276749;
+            border-left: 4px solid #48bb78;
+        }
+
+        .loading-message {
+            background: #ebf8ff;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 154, 139, 0.3);
+            border-top-color: #ff9a8b;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .results-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .reset-btn {
+            background: white;
+            color: #ff6a88;
+            border: 2px solid #ff6a88;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: #ff6a88;
+            color: white;
+        }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .question-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            padding-left: 80px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            border-color: #cbd5e0;
+        }
+
+        .question-number {
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #ff9a8b 0%, #ff6a88 100%);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(255, 154, 139, 0.3);
+        }
+
+        .question-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .questions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-header, .main-content {
+                padding: 40px 30px;
+            }
+
+            .level-section {
+                grid-template-columns: 1fr;
+            }
+
+            .question-card {
+                padding-left: 24px;
+                padding-top: 70px;
+            }
+
+            .question-number {
+                left: 50%;
+                top: 24px;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Full-Width Header -->
+    <div class="app-header">
+        <div class="header-content">
+            <div class="header-top">
+                <div class="app-logo">🎯</div>
+                <div class="header-text">
+                    <h1><center>AI Interview Question Generator</center></h1>
+                    <p><center>Generate tailored interview questions based on your resume and target role</center></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <div class="message-banner error-message" id="errorMessage">
+            <span>⚠️</span>
+            <span id="errorText"></span>
+        </div>
+
+        <div class="message-banner success-message" id="successMessage">
+            <span>✓</span>
+            <span id="successText"></span>
+        </div>
+
+        <div class="message-banner loading-message" id="loadingMessage">
+            <div class="spinner"></div>
+            <span>Generating personalized interview questions...</span>
+        </div>
+
+        <div class="content-grid">
+            <!-- Left Column: Form -->
+            <div class="form-section">
+                
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Target Job Role
+                        <span class="required-indicator">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="jobTitle" 
+                        class="form-input"
+                        placeholder="e.g., Software Engineer, Data Scientist, Product Manager"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Target Company
+                        <span style="opacity: 0.6; font-weight: 400;">(Optional)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="companyName" 
+                        class="form-input"
+                        placeholder="e.g., Google, Microsoft, Amazon"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Upload Resume
+                        <span class="required-indicator">*</span>
+                    </label>
+                    <input 
+                        type="file" 
+                        id="resume" 
+                        class="file-input"
+                        accept=".pdf"
+                        required
+                    >
+                    <label for="resume" class="file-upload-area" id="fileLabel">
+                        <div class="file-icon">📄</div>
+                        <div class="file-text" id="fileText">Click to upload your resume</div>
+                        <div class="file-subtext">PDF format only</div>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        Interview Difficulty Level
+                        <span class="required-indicator">*</span>
+                    </label>
+                    <div class="level-section">
+                        <div class="level-card active" data-level="beginner">
+                            <div class="level-icon">🟢</div>
+                            <div class="level-title">Beginner</div>
+                            <div class="level-info">10 Questions</div>
+                        </div>
+                        <div class="level-card" data-level="intermediate">
+                            <div class="level-icon">🟡</div>
+                            <div class="level-title">Intermediate</div>
+                            <div class="level-info">12 Questions</div>
+                        </div>
+                        <div class="level-card" data-level="advanced">
+                            <div class="level-icon">🔴</div>
+                            <div class="level-title">Advanced</div>
+                            <div class="level-info">15 Questions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <button class="submit-btn" id="generateBtn">
+                        <span>Generate Questions</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Info -->
+            <div class="info-section">
+                <h3 class="info-title">How It Works</h3>
+                <div class="info-list">
+                    <div class="info-item">
+                        <div class="info-icon">📋</div>
+                        <div class="info-content">
+                            <h4>Resume Analysis</h4>
+                            <p>Our AI analyzes your resume to understand your background, skills, and experience level</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">🎯</div>
+                        <div class="info-content">
+                            <h4>Role-Specific Questions</h4>
+                            <p>Questions are tailored to your target job role and company requirements</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">📊</div>
+                        <div class="info-content">
+                            <h4>Difficulty Levels</h4>
+                            <p>Choose from beginner, intermediate, or advanced difficulty based on your experience</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon">⚡</div>
+                        <div class="info-content">
+                            <h4>Instant Generation</h4>
+                            <p>Get comprehensive interview questions in seconds, ready for your practice session</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2 class="results-title" id="resultsTitle">Generated Questions</h2>
+                <button class="reset-btn" onclick="resetForm()">
+                    ↻ Start New Session
+                </button>
+            </div>
+            <div class="questions-grid" id="questionsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 'beginner';
+
+        // File input handling
+        document.getElementById('resume').addEventListener('change', function(e) {
+            const label = document.getElementById('fileLabel');
+            const fileText = document.getElementById('fileText');
+            
+            if (e.target.files.length > 0) {
+                const fileName = e.target.files[0].name;
+                fileText.textContent = fileName;
+                label.classList.add('has-file');
+            } else {
+                fileText.textContent = 'Click to upload your resume';
+                label.classList.remove('has-file');
+            }
+        });
+
+        // Level selection
+        document.querySelectorAll('.level-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                currentLevel = this.dataset.level;
+            });
+        });
+
+        // Generate questions
+        document.getElementById('generateBtn').addEventListener('click', async function() {
+            const jobTitle = document.getElementById('jobTitle').value.trim();
+            const companyName = document.getElementById('companyName').value.trim();
+            const resumeFile = document.getElementById('resume').files[0];
+
+            // Validation
+            if (!jobTitle) {
+                showError('Please enter a job title');
+                return;
+            }
+            if (!resumeFile) {
+                showError('Please upload a resume');
+                return;
+            }
+            if (resumeFile.type !== 'application/pdf') {
+                showError('Please upload a PDF file');
+                return;
+            }
+
+            // Show loading
+            showLoading(true);
+            hideMessages();
+
+            try {
+                const formData = new FormData();
+                formData.append('resume', resumeFile);
+                formData.append('job_title', jobTitle);
+                formData.append('company_name', companyName);
+                formData.append('level', currentLevel);
+
+                const response = await fetch('/generate-questions', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayQuestions(data);
+                    showSuccess(`Successfully generated ${data.total_questions} ${currentLevel} level questions!`);
+                } else {
+                    showError(data.error || 'Failed to generate questions');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function displayQuestions(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            const questionsList = document.getElementById('questionsList');
+            const resultsTitle = document.getElementById('resultsTitle');
+
+            // Update title
+            const levelEmoji = data.level === 'beginner' ? '🟢' : data.level === 'intermediate' ? '🟡' : '🔴';
+            resultsTitle.textContent = `${levelEmoji} ${data.level.charAt(0).toUpperCase() + data.level.slice(1)} Level - ${data.job_title}${data.company_name ? ' at ' + data.company_name : ''}`;
+
+            // Clear previous questions
+            questionsList.innerHTML = '';
+
+            // Add questions
+            data.questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-card';
+
+                // Extract question text
+                let questionText = question.question_text || '';
+                questionText = questionText.split('\n')[0];
+                questionText = questionText.replace(/^(INTRODUCTION & ICE-BREAKER|HR & BEHAVIORAL QUESTIONS|RESUME-BASED QUESTIONS|JOB ROLE UNDERSTANDING|COMPANY-SPECIFIC QUESTIONS)\s*[:-]*\s*/i, '');
+                questionText = questionText.trim();
+
+                if (!questionText || questionText.length > 500) {
+                    questionText = question.question_text ? question.question_text.split('.')[0] + '.' : `Question ${index + 1}`;
+                }
+
+                questionDiv.innerHTML = `
+                    <div class="question-number">${index + 1}</div>
+                    <div class="question-text">${questionText}</div>
+                `;
+                questionsList.appendChild(questionDiv);
+            });
+
+            resultsSection.classList.add('active');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingMessage').classList.toggle('active', show);
+            document.getElementById('generateBtn').disabled = show;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = message;
+            errorDiv.classList.add('active');
+            setTimeout(() => errorDiv.classList.remove('active'), 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            document.getElementById('successText').textContent = message;
+            successDiv.classList.add('active');
+            setTimeout(() => successDiv.classList.remove('active'), 5000);
+        }
+
+        function hideMessages() {
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('successMessage').classList.remove('active');
+        }
+
+        function resetForm() {
+            document.getElementById('jobTitle').value = '';
+            document.getElementById('companyName').value = '';
+            document.getElementById('resume').value = '';
+            document.getElementById('fileText').textContent = 'Click to upload your resume';
+            document.getElementById('fileLabel').classList.remove('has-file');
+            document.getElementById('resultsSection').classList.remove('active');
+            hideMessages();
+            
+            document.querySelectorAll('.level-card').forEach(c => c.classList.remove('active'));
+            document.querySelector('.level-card[data-level="beginner"]').classList.add('active');
+            currentLevel = 'beginner';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

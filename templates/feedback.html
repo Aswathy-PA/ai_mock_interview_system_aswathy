@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interview Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:    #1565C0;
+      --blue-lt: #E3F0FF;
+      --orange:  #E65100;
+      --orange-lt: #FFF3E0;
+      --green:   #2E7D32;
+      --green-lt:#E8F5E9;
+      --bg:      #F4F6F9;
+      --card:    #FFFFFF;
+      --border:  #E0E4EA;
+      --text:    #1A1A2E;
+      --muted:   #6B7280;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 20px 60px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .topbar-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .topbar-title span { color: var(--blue); }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: white;
+      border: 1.5px solid var(--border);
+      color: var(--blue);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all .2s;
+    }
+    .back-btn:hover { background: var(--blue-lt); border-color: var(--blue); }
+
+    /* TABS */
+    .tabs-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .q-tab {
+      min-width: 60px;
+      padding: 10px 18px;
+      border-radius: 10px 10px 0 0;
+      border: none;
+      color: white;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .q-tab:nth-child(1)  { background: #2E7D32; }
+    .q-tab:nth-child(2)  { background: #E65100; }
+    .q-tab:nth-child(3)  { background: #C62828; }
+    .q-tab:nth-child(4)  { background: #F9A825; color: #333; }
+    .q-tab:nth-child(5)  { background: #558B2F; }
+    .q-tab:nth-child(6)  { background: #827717; }
+    .q-tab:nth-child(7)  { background: #BF360C; }
+    .q-tab:nth-child(8)  { background: #00695C; }
+    .q-tab:nth-child(9)  { background: #D84315; }
+    .q-tab:nth-child(10) { background: #33691E; }
+    .q-tab:hover { transform: translateY(-4px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+    .q-tab.active { transform: translateY(-6px); box-shadow: 0 8px 20px rgba(0,0,0,.22); }
+
+    /* SECTION CARD */
+    .section-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    }
+    .question-line { font-size: 1.05rem; color: var(--text); }
+    .question-line strong { font-weight: 700; margin-right: 6px; }
+    .response-label { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+
+    /* VIDEO */
+    .video-wrap {
+      width: 340px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #111;
+      margin-bottom: 16px;
+    }
+    .video-placeholder {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, #1c2b4a 0%, #253d5b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(255,255,255,.7);
+      font-size: 0.85rem;
+    }
+    .play-btn {
+      width: 52px; height: 52px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      border: 2px solid rgba(255,255,255,.3);
+      cursor: pointer;
+    }
+
+    /* TRANSCRIPT */
+    .transcript-box {
+      background: #FAFBFC;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.97rem;
+      line-height: 1.75;
+      color: #444;
+    }
+
+    /* ANALYSIS GRID */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+    }
+    @media(max-width:1100px){ .analysis-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:720px){  .analysis-grid { grid-template-columns: 1fr; } }
+
+    /* ANALYSIS CARD */
+    .a-card {
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .a-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      color: white;
+    }
+    .a-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Sora', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .a-header-icon {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,.2);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .status-pill {
+      background: rgba(255,255,255,.25);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .content-card .a-header { background: #1565C0; }
+    .facial-card  .a-header { background: #E65100; }
+    .voice-card   .a-header { background: #2E7D32; }
+    .a-body { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+    /* SUB HEADINGS */
+    .sub-heading {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .content-card .sub-heading { background: #E3F0FF; color: #1565C0; }
+    .facial-card  .sub-heading { background: #FFF3E0; color: #E65100; }
+    .voice-card   .sub-heading { background: #E8F5E9; color: #2E7D32; }
+
+    /* BULLET LIST */
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .bullet-list li {
+      font-size: 0.93rem; color: #555;
+      padding-left: 16px; position: relative; line-height: 1.5;
+    }
+    .bullet-list li::before { content: '•'; position: absolute; left: 0; font-size: 1.1rem; line-height: 1.3; }
+    .content-card .bullet-list li::before { color: #1565C0; }
+    .voice-card   .bullet-list li::before { color: #2E7D32; }
+
+    /* SAMPLE ANSWER */
+    .sample-box {
+      background: #F8FBFF;
+      border: 1.5px solid #C5D8F5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.91rem; color: #444; line-height: 1.7;
+    }
+
+    /* PROGRESS BARS */
+    .metric-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .metric-row:last-child { margin-bottom: 0; }
+    .metric-label-txt { width: 110px; font-size: 0.9rem; font-weight: 600; color: #444; flex-shrink: 0; }
+    .prog-track { flex: 1; height: 18px; background: #E8ECF0; border-radius: 20px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 20px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+    .prog-red    { background: linear-gradient(90deg, #EF5350, #EF9A9A); }
+    .prog-orange { background: linear-gradient(90deg, #FF9800, #FFB74D); }
+    .prog-yellow { background: linear-gradient(90deg, #FDD835, #FFF176); }
+    .prog-green  { background: linear-gradient(90deg, #43A047, #81C784); }
+    .prog-teal   { background: linear-gradient(90deg, #00897B, #4DB6AC); }
+
+    /* SUGGESTION BOX */
+    .suggestion-box {
+      background: #FFF8F0;
+      border-left: 3px solid #FF9800;
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: 0.91rem; color: #555; line-height: 1.6;
+    }
+
+    .divider { border: none; border-top: 1.5px solid var(--border); margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <div style="max-width:1400px; margin:0 auto;">
+
+    <div class="topbar">
+      <div class="topbar-title">🎯 <span>AI</span> Interview Feedback</div>
+      <a href="/" class="back-btn">← Back to Interview</a>
+    </div>
+
+    <!-- QUESTION TABS -->
+    <div class="tabs-row">
+      <button class="q-tab active" onclick="loadQ(1,this)">Q1</button>
+      <button class="q-tab"        onclick="loadQ(2,this)">Q2</button>
+      <button class="q-tab"        onclick="loadQ(3,this)">Q3</button>
+      <button class="q-tab"        onclick="loadQ(4,this)">Q4</button>
+      <button class="q-tab"        onclick="loadQ(5,this)">Q5</button>
+      <button class="q-tab"        onclick="loadQ(6,this)">Q6</button>
+      <button class="q-tab"        onclick="loadQ(7,this)">Q7</button>
+      <button class="q-tab"        onclick="loadQ(8,this)">Q8</button>
+      <button class="q-tab"        onclick="loadQ(9,this)">Q9</button>
+      <button class="q-tab"        onclick="loadQ(10,this)">Q10</button>
+    </div>
+
+    <!-- QUESTION LINE -->
+    <div class="section-card" style="padding:16px 24px;">
+      <div class="question-line">
+        <strong>Question:</strong>
+        <span id="qText">Explain your final year project.</span>
+      </div>
+    </div>
+
+    <!-- YOUR RESPONSE -->
+    <div class="section-card">
+      <div class="response-label">Your Response:</div>
+      <div class="video-wrap">
+        <div class="video-placeholder">
+          <div class="play-btn">▶</div>
+          <span>Video Response</span>
+        </div>
+      </div>
+      <div class="transcript-box" id="transcript">
+        My final year project focused on developing an IoT-based smart irrigation system.
+        I used sensors to monitor soil moisture and automate the watering process for better efficiency.
+      </div>
+    </div>
+
+    <!-- ANALYSIS CARDS -->
+    <div class="analysis-grid">
+
+      <!-- CONTENT ANALYSIS -->
+      <div class="a-card content-card">
+        <div class="a-header">
+          <div class="a-header-left">
+            <div class="a-header-icon">📝</div>
+            Content Analysis
+          </div>
+          <div class="status-pill" id="contentStatus">Good</div>
+        </div>
+        <div class="a-body">
+          <div>
+            <div class="sub-heading">Strengths</div>
+            <ul class="bullet-list" id="contentStrengths">
+              <li>Well-explained project goal</li>
+              <li>Clear structure of the answer</li>
+            </ul>
+          </div>
+          <hr class="divider"/>
+          <div>
+            <div class="sub-heading">Areas to Improve</div>
+            <ul class="bullet-list" id="contentImprovements">
+              <li>Include more technical details</li>
+              <li>Mention the specific tools used</li>
+            </ul>
+          </div>
+          <hr class="divider"/>
+          <div>
+            <div class="sub-heading">Sample Answer Suggestion:</div>
+            <div class="sample-box" id="sampleAnswer">
+              My project involved creating an IoT-based smart irrigation system using Arduino
+              and soil moisture sensors to optimize water usage for crops. I implemented
+              real-time monitoring with a mobile dashboard and achieved 35% water savings
+              in field tests.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FACIAL ANALYSIS -->
+      <div class="a-card facial-card">
+        <div class="a-header">
+          <div class="a-header-left">
+            <div class="a-header-icon">😊</div>
+            Facial Analysis
+          </div>
+          <div class="status-pill" id="facialStatus">Needs Improvement</div>
+        </div>
+        <div class="a-body">
+          <div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Eye Contact:</div>
+              <div class="prog-track"><div class="prog-fill prog-red" id="prog-eye" style="width:40%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Expression:</div>
+              <div class="prog-track"><div class="prog-fill prog-green" id="prog-expr" style="width:75%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Posture:</div>
+              <div class="prog-track"><div class="prog-fill prog-green" id="prog-post" style="width:70%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Engagement:</div>
+              <div class="prog-track"><div class="prog-fill prog-yellow" id="prog-eng" style="width:60%"></div></div>
+            </div>
+          </div>
+          <hr class="divider"/>
+          <div class="suggestion-box" id="facialSuggestion">
+            Try to maintain better eye contact and stay focused on the camera.
+          </div>
+        </div>
+      </div>
+
+      <!-- VOICE ANALYSIS -->
+      <div class="a-card voice-card">
+        <div class="a-header">
+          <div class="a-header-left">
+            <div class="a-header-icon">🎤</div>
+            Voice Analysis
+          </div>
+          <div class="status-pill" id="voiceStatus">Excellent</div>
+        </div>
+        <div class="a-body">
+          <div>
+            <div class="sub-heading">Strengths</div>
+            <ul class="bullet-list" id="voiceStrengths">
+              <li>Clear pronunciation</li>
+              <li>Confident tone</li>
+            </ul>
+          </div>
+          <hr class="divider"/>
+          <div>
+            <div class="sub-heading">Areas to Improve</div>
+            <ul class="bullet-list" id="voiceImprovements">
+              <li>Reduce filler words</li>
+              <li>Slow down speaking pace</li>
+            </ul>
+          </div>
+          <hr class="divider"/>
+          <div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Filler Words</div>
+              <div class="prog-track"><div class="prog-fill prog-orange" id="prog-filler" style="width:55%"></div></div>
+            </div>
+            <div class="metric-row">
+              <div class="metric-label-txt">Speaking Rate</div>
+              <div class="prog-track"><div class="prog-fill prog-teal" id="prog-rate" style="width:82%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /analysis-grid -->
+  </div>
+
+  <script>
+  /* ================================================================
+     DUMMY DATA — all 10 questions pre-filled
+     When Flask /get_feedback returns real data it will override this
+  ================================================================ */
+  const DATA = {
+    "1": {
+      q: "Explain your final year project.",
+      transcript: "My final year project focused on developing an IoT-based smart irrigation system. I used sensors to monitor soil moisture and automate the watering process for better efficiency.",
+      content: { status:"Good", strengths:["Well-explained project goal","Clear structure of the answer"], improvements:["Include more technical details","Mention the specific tools used"], sample:"My project involved creating an IoT-based smart irrigation system using Arduino and soil moisture sensors. I implemented real-time monitoring with a mobile dashboard and achieved 35% water savings in field tests." },
+      facial: { status:"Needs Improvement", eye:40, expr:75, posture:70, engagement:60, suggestion:"Try to maintain better eye contact and stay focused on the camera." },
+      voice:  { status:"Excellent", strengths:["Clear pronunciation","Confident tone"], improvements:["Reduce filler words","Slow down speaking pace"], filler:55, rate:82 }
+    },
+    "2": {
+      q: "What are the four pillars of OOP?",
+      transcript: "The four pillars of OOP are Encapsulation, Inheritance, Polymorphism, and Abstraction. Encapsulation bundles data and methods together.",
+      content: { status:"Excellent", strengths:["Correctly identified all four pillars","Good technical understanding"], improvements:["Add code examples","Explain each with real-world analogies"], sample:"Encapsulation — bundling data with methods; Inheritance — deriving new classes; Polymorphism — same interface, different behaviour; Abstraction — exposing only necessary details." },
+      facial: { status:"Good", eye:80, expr:82, posture:85, engagement:78, suggestion:"Excellent non-verbal communication. Keep up the steady eye contact!" },
+      voice:  { status:"Good", strengths:["Clear technical delivery","Steady pace"], improvements:["Slight hesitation noticed","Add vocal variety"], filler:72, rate:78 }
+    },
+    "3": {
+      q: "Describe your internship experience.",
+      transcript: "During my internship at XYZ Tech I worked on frontend development using React, building reusable UI components and collaborating with the backend team.",
+      content: { status:"Good", strengths:["Named company and tech stack","Mentioned teamwork"], improvements:["Quantify contributions","Discuss key challenges overcome"], sample:"During my 3-month internship I developed 12+ React components, reducing page load by 25%. I worked with backend engineers on API integration and learned Agile practices." },
+      facial: { status:"Excellent", eye:88, expr:85, posture:90, engagement:87, suggestion:"Outstanding professional presence — confident and fully engaged throughout." },
+      voice:  { status:"Good", strengths:["Enthusiastic tone","Clear articulation"], improvements:["Occasional slight filler words detected"], filler:68, rate:80 }
+    },
+    "4": {
+      q: "What is polymorphism and when would you use it?",
+      transcript: "Polymorphism means many forms. It allows objects of different classes to be treated as objects of a common superclass, enabling method overriding.",
+      content: { status:"Excellent", strengths:["Accurate definition","Mentioned method overriding"], improvements:["Add a concrete code snippet","Relate to a design pattern"], sample:"Polymorphism lets a single interface represent different types. A Shape base class with a draw() method overridden by Circle and Rectangle enables flexible maintainable designs." },
+      facial: { status:"Good", eye:75, expr:80, posture:82, engagement:77, suggestion:"Good composure. Try to smile more naturally to convey confidence." },
+      voice:  { status:"Excellent", strengths:["Confident clear delivery","Ideal speaking pace"], improvements:["None — excellent delivery!"], filler:90, rate:85 }
+    },
+    "5": {
+      q: "Why do you want to work at our company?",
+      transcript: "I am really impressed by your company's innovation in AI and machine learning. I want to contribute to cutting-edge projects and grow my skills.",
+      content: { status:"Good", strengths:["Shows genuine interest","Expresses growth mindset"], improvements:["Research specific company projects","Connect your skills to their exact needs"], sample:"I'm excited about your AI-powered healthcare solutions. My ML background aligns with your mission of making healthcare accessible." },
+      facial: { status:"Excellent", eye:90, expr:88, posture:85, engagement:92, suggestion:"Very engaging and authentic presence — interviewers will remember this!" },
+      voice:  { status:"Excellent", strengths:["Genuine enthusiasm","Clear articulate delivery"], improvements:["None — great overall!"], filler:85, rate:82 }
+    },
+    "6": {
+      q: "Explain REST API principles.",
+      transcript: "REST stands for Representational State Transfer. It uses HTTP methods like GET, POST, PUT and DELETE. RESTful APIs are stateless.",
+      content: { status:"Good", strengths:["Correct definition","Mentioned HTTP methods"], improvements:["Explain statelessness with an example","Mention HTTP status codes"], sample:"REST APIs follow statelessness, resource-based URLs, and semantic HTTP methods. GET retrieves, POST creates, PUT updates, DELETE removes. Status codes like 200 and 404 make APIs predictable." },
+      facial: { status:"Good", eye:72, expr:78, posture:80, engagement:75, suggestion:"Good technical delivery. Maintain more consistent eye contact." },
+      voice:  { status:"Good", strengths:["Clear factual explanation","Steady pace"], improvements:["Add more vocal variety","Reduce hesitation pauses"], filler:65, rate:75 }
+    },
+    "7": {
+      q: "How do you handle tight deadlines?",
+      transcript: "I prioritise tasks based on urgency and impact, break work into smaller milestones, and communicate proactively with my team.",
+      content: { status:"Excellent", strengths:["Mentioned prioritisation and communication","Emphasised quality under pressure"], improvements:["Give a real example using the STAR method"], sample:"I use priority frameworks to rank tasks by urgency. During my final year I had overlapping deadlines — I broke each into daily goals, flagged dependency issues early, and delivered both on time." },
+      facial: { status:"Good", eye:78, expr:83, posture:80, engagement:79, suggestion:"Good composure on a behavioural question. Natural and professional." },
+      voice:  { status:"Excellent", strengths:["Calm and composed","Professional tone"], improvements:["None — excellent!"], filler:88, rate:80 }
+    },
+    "8": {
+      q: "What are your greatest strengths?",
+      transcript: "My key strengths are problem-solving, teamwork, and adaptability. I enjoy tackling complex challenges and learn new technologies quickly.",
+      content: { status:"Good", strengths:["Relevant strengths listed","Positive confident tone"], improvements:["Back each strength with a measurable example","Connect to role requirements"], sample:"I excel at problem-solving — I debugged a critical issue reducing load time by 40%. I led a 4-person hackathon team to win first place. I learned React in two weeks for an internship requirement." },
+      facial: { status:"Excellent", eye:85, expr:87, posture:88, engagement:86, suggestion:"Confident and authentic. This answer will be memorable to interviewers." },
+      voice:  { status:"Excellent", strengths:["Energetic confident tone","Clear enunciation"], improvements:["None — great delivery!"], filler:87, rate:83 }
+    },
+    "9": {
+      q: "Describe a challenging project you worked on.",
+      transcript: "My most challenging project was building a real-time chat application. I faced WebSocket connection issues and message synchronisation problems.",
+      content: { status:"Excellent", strengths:["Clear problem description","Explained systematic debugging"], improvements:["Quantify the impact of your solution","Mention lessons learned"], sample:"I built a real-time chat app for 100+ users. I implemented a message queue with exponential backoff, reducing message loss from 15% to under 1%, and learned resilience patterns in distributed systems." },
+      facial: { status:"Good", eye:76, expr:81, posture:79, engagement:77, suggestion:"Good storytelling pace. Maintain viewer engagement with steady eye contact." },
+      voice:  { status:"Good", strengths:["Clear narrative arc","Precise technical vocabulary"], improvements:["Add more emphasis on key outcomes"], filler:70, rate:78 }
+    },
+    "10": {
+      q: "Where do you see yourself in 5 years?",
+      transcript: "In 5 years I see myself as a senior developer leading technical projects and mentoring junior developers, with deep expertise in AI.",
+      content: { status:"Excellent", strengths:["Clear career vision","Mentions leadership goals"], improvements:["Align goals to this company's roadmap","Mention continuous learning plans"], sample:"In 5 years I aim to be a technical lead driving AI solutions that matter, mentoring junior engineers, and contributing to your AI product roadmap while growing with the team." },
+      facial: { status:"Excellent", eye:89, expr:86, posture:87, engagement:88, suggestion:"Very professional and aspirational presence — a strong closing answer!" },
+      voice:  { status:"Excellent", strengths:["Confident visionary delivery","Enthusiastic and clear"], improvements:["None — excellent closing!"], filler:92, rate:84 }
+    }
+  };
+
+  /* HELPERS */
+  function colorClass(v){
+    if(v>=80) return 'prog-green';
+    if(v>=65) return 'prog-teal';
+    if(v>=50) return 'prog-yellow';
+    if(v>=35) return 'prog-orange';
+    return 'prog-red';
+  }
+  function setBar(id, pct){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.style.width = pct + '%';
+    el.className = 'prog-fill ' + colorClass(pct);
+  }
+  function setList(id, items){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = (items||[]).map(t=>`<li>${t}</li>`).join('');
+  }
+
+  /* MAIN LOADER */
+  function loadQ(n, btn){
+    const d = DATA[String(n)];
+    if(!d) return;
+    document.querySelectorAll('.q-tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.getElementById('qText').textContent = d.q;
+    document.getElementById('transcript').textContent = d.transcript;
+
+    // Content
+    document.getElementById('contentStatus').textContent = d.content.status;
+    setList('contentStrengths',    d.content.strengths);
+    setList('contentImprovements', d.content.improvements);
+    document.getElementById('sampleAnswer').textContent  = d.content.sample;
+
+    // Facial
+    document.getElementById('facialStatus').textContent  = d.facial.status;
+    setBar('prog-eye',  d.facial.eye);
+    setBar('prog-expr', d.facial.expr);
+    setBar('prog-post', d.facial.posture);
+    setBar('prog-eng',  d.facial.engagement);
+    document.getElementById('facialSuggestion').textContent = d.facial.suggestion;
+
+    // Voice
+    document.getElementById('voiceStatus').textContent  = d.voice.status;
+    setList('voiceStrengths',    d.voice.strengths);
+    setList('voiceImprovements', d.voice.improvements);
+    setBar('prog-filler', d.voice.filler);
+    setBar('prog-rate',   d.voice.rate);
+
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  /* ON PAGE LOAD — try to fetch real data from Flask */
+  window.addEventListener('DOMContentLoaded', () => {
+    fetch('/get_feedback')
+      .then(r => r.json())
+      .then(serverData => {
+        if(serverData && Object.keys(serverData).length > 0){
+          Object.assign(DATA, serverData);
+          console.log('Loaded real data from server:', Object.keys(serverData).join(', '));
+        }
+        loadQ(1, document.querySelector('.q-tab'));
+      })
+      .catch(() => {
+        console.log('Offline mode — using dummy data');
+        loadQ(1, document.querySelector('.q-tab'));
+      });
+  });
+  </script>
+</body>
+</html>
